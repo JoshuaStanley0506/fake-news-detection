@@ -18,7 +18,7 @@
 - Both exports have exactly `title,text,category,label`, with binary integer labels. Neither source had invalid or missing labels, invalid categories, or rows with both text fields blank.
 - FakeNewsAMT had zero exact duplicates or conflicting labels. A first line followed by a blank line was treated as a headline. In 50 files without that boundary, the entire input was kept in `text` and `title` was left empty.
 - PolitiFact had 71 redundant copies with matching labels and two headline groups with opposing labels. All four rows in those groups were excluded. PolitiFact has no article body in the release used here.
-- Exact duplicate checks ignore Unicode presentation variants, case, and repeated whitespace. They compare article bodies when available and headlines for headline-only records. Near-duplicate analysis and story-level splitting belong to Phase 3.
+- Exact duplicate checks ignore Unicode presentation variants, case, and repeated whitespace. They compare article bodies when available and headlines for headline-only records. At training time, Phase 3 removes redundant same-label/category near matches using hashed word trigrams with cosine similarity of at least 0.85. Related stories and near matches stay in the same split. See [evaluation.md](evaluation.md) for split counts.
 
 ## Reproduce locally
 

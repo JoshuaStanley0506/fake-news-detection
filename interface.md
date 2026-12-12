@@ -1,47 +1,32 @@
-# Fake News Detection System — Shared Backend/Frontend Contract
+# Backend and frontend interface
 
-**Status:** Proposed contract; both members must agree before coding. This is not a claim that the backend already exists. Member 1 (teammate) implements the ML backend; Member 2 (Chiranthan) implements the Streamlit UI. Both develop in parallel and update this document together when an interface changes.
+The Python interfaces below are implemented on `feature/ml-backend`. Chiranthan owns the Streamlit interface and history persistence. The backend interface and proposed history format are ready for joint review.
 
-## Common project rules
+## Dataset and training
 
-- Python, Pandas, NumPy, scikit-learn, TF-IDF, Streamlit, Joblib, Matplotlib/Seaborn; local Windows execution (`streamlit run app.py`). No deployment, external APIs, pretrained classifiers, LLMs or deep learning.
-- General and sports news; binary classification. Canonical labels: integer `1` = Real, integer `0` = Fake. Check original dataset label definitions before conversion.
-- ML predictions are not independent fact verification. Do not promise factual accuracy or fabricate results.
-- Agree on package/import paths in the initial shared setup. Proposed backend package: `src/`; frontend entry: `app.py`. Keep frontend-specific files separate from backend modules. Use `feature/ml-backend` and `feature/streamlit-ui`; coordinate changes to shared files. Integrate on `integration/backend-frontend` after approval. No push or merge without explicit permission.
+| Import | Call and result |
+| --- | --- |
+| `src.dataset` | `validate_dataset(data)` returns a clean DataFrame and a validation report. |
+| `src.splitting` | `split_news(data, *, test_size=0.20, random_state=42, story_groups=None)` returns a `NewsSplit` with `train`, `test`, and `report`. |
+| `src.training` | `train_model(data, algorithm, test_size=0.20, random_state=42, *, story_groups=None)` returns `(pipeline, metrics, metadata)`. |
+| `src.training` | `train_all_models(data, test_size=0.20, random_state=42, *, story_groups=None)` returns a dictionary of those tuples by algorithm, all using the same split. |
 
-## Dataset contract
+Pass a pandas DataFrame with `title`, `text`, `category` and `label`. Supply at least one text field, category `general` or `sports`, and label `0` (Fake) or `1` (Real). The validator raises `ValueError` for missing or duplicate column names. It returns counts for invalid, blank, duplicate and conflicting records, `class_counts` by category and label, and `missing_category_labels`. The cleaned frame index gives zero-based positions in the original input, so align any provenance or story groups to those positions.
 
-CSV columns: `title`, `text`, `category`, `label`. Category is `general` or `sports`; at least one of title/text must be non-empty. Both classes should be represented in both categories; report insufficient coverage. Preserve raw datasets, source and licence information. Reject invalid labels and report missing data/duplicates/conflicting labels. Remove duplicate or near-duplicate records before evaluation splitting. Fit TF-IDF only on the training split. Use the same held-out split for fair algorithm comparison.
+Use `logistic_regression`, `naive_bayes` (MultinomialNB), or `linear_svm` (LinearSVC) as the algorithm key. Supported test fractions are 0.10, 0.20 and 0.30. The seed is an integer from 0 through 4294967295. Pass the aligned `story_group` values from `fakenewsamt_provenance.csv` whenever training on FakeNewsAMT. The splitter groups related records and checks label and category coverage in both sets. It raises `ValueError` if it cannot construct a qualifying split. Grouped row counts may round away from the requested ratio. Training expects validated data and fits TF-IDF on training rows only.
 
-## Proposed Python functions
+Metrics include `accuracy`, `precision`, `recall`, `f1`, `confusion_matrix`, `sample_count`, `training_duration_seconds`, and `per_category`. Binary metrics use positive label 1. Confusion matrices use actual rows and predicted columns, both ordered `[0, 1]`. The `per_category` dictionary includes categories that have both labels in the test set and omits training duration. Metadata contains `model_id`, `algorithm`, `dataset_version` (SHA-256 of the canonical input CSV), `test_size`, `random_state`, `trained_at` (UTC ISO 8601), `split`, and `metrics`. The split report includes requested and actual test fraction, train/test rows and groups, and duplicate counts.
 
-Names and paths may be changed by mutual agreement, not unilaterally. Expose plain Python functions independent of Streamlit. The UI may use test fixtures matching these shapes until actual implementations are available.
+## Prediction
 
-| Function | Input | Expected return |
-|---|---|---|
-| `validate_dataset(data)` | Pandas DataFrame | Clean DataFrame, validation report |
-| `train_model(data, algorithm, test_size, random_state)` | Validated DataFrame, algorithm key, test fraction, seed | Fitted pipeline, metrics dict, metadata dict |
-| `predict_news(pipeline, title, text)` | Fitted pipeline, title string, article string | Prediction dict (below) |
-| `compare_predictions(models, title, text)` | Map of algorithm keys to selected fitted models, same text | Per-algorithm predictions or explicit missing/error statuses |
-| `save_model(pipeline, metadata, path)` | Fitted pipeline, metadata, approved local path | Saved artifact path |
-| `load_model(path)` | Trusted local artifact path | Fitted pipeline, metadata |
-| `list_models()` | None (agreed local model directory) | List of available model metadata |
-| `delete_model(model_id)` | Valid existing model identifier | Success or clear error |
+Import `predict_news(pipeline, title="", text="")` and `compare_predictions(models, title="", text="")` from `src.prediction`. For comparison, pass a dictionary keyed by algorithm whose values are the selected fitted pipelines. The functions accept a headline, article, or both, and raise `ValueError` for blank input. Model IDs come from the fitted pipelines.
 
-`algorithm` keys: `logistic_regression`, `naive_bayes` (MultinomialNB), `linear_svm` (LinearSVC). Test fractions: 0.30, 0.20, 0.10. Use a configurable integer random seed. Report impossible splits instead of silently changing parameters.
-
-Metrics dict: `accuracy`, `precision`, `recall`, `f1` (0–1), `confusion_matrix` (2×2 with label order `[0, 1]`), `training_duration_seconds`; optional per-category metrics when enough samples exist. Document metric averaging (binary with positive label 1, or another agreed choice) consistently. Metadata includes model ID, algorithm key, dataset version, test fraction, random seed, training timestamp and metrics. Save the fitted TF-IDF and classifier together in one pipeline. Only load trusted local Joblib artifacts; do not accept arbitrary uploaded serialized models.
-
-## Prediction result contract
-
-A headline-only or article-only submission is valid. Reject both fields empty or whitespace-only. No retraining should occur during prediction or Streamlit reruns.
-
-Example shape (illustrative values, not actual results):
+A successful result is a dictionary of this shape. The values are illustrative.
 
 ```json
 {
   "status": "ok",
-  "model_id": "example-model",
+  "model_id": "logistic_regression-example",
   "algorithm": "logistic_regression",
   "label": 1,
   "label_text": "Real",
@@ -50,74 +35,25 @@ Example shape (illustrative values, not actual results):
 }
 ```
 
-- `probability` is the probability of the predicted class if supported, otherwise null. A percentage/bar is allowed only for a genuine predicted-class probability. Probability is not factual certainty.
-- `decision_score` is an optional raw classifier score (document its direction); do not label it a probability or a percentage. Linear SVM may have no probability.
-- Compare mode returns one result per algorithm using already-trained models. Example missing entry: `{"algorithm":"linear_svm","status":"missing","message":"Train or load this model first."}`. Errors are isolated per model. Never fabricate absent results. Member 2 supplies selected model IDs/metadata to display and log if needed.
+Logistic Regression and Naive Bayes return the fitted estimator’s probability for the predicted class. Linear SVM returns a raw decision score where positive values favor Real, and `probability` is null. Only use a confidence bar or percentage when `probability` has a value. Model confidence describes the model’s output and does not establish factual accuracy.
 
-## Frontend behavior and local prediction history
+Compare mode returns one result per algorithm. An unavailable or invalid pipeline produces an isolated entry such as `{"algorithm":"linear_svm","status":"missing","message":"Train or load this model first."}` or `{"algorithm":"linear_svm","status":"error","message":"..."}`. Prediction never trains a model.
 
-Member 2 owns persistence of prediction history and UI session state. Use `data/local/prediction_history.jsonl` (or another mutually agreed local file path); exclude it from Git. Store one record per successful prediction with: `request_id`, `timestamp` (ISO 8601), `news_title`, `news_text` or preview, `model_id`, `algorithm`, `label`, `probability`, `decision_score`. Use the same request ID for comparison results. Handle missing/corrupt files gracefully. Do not record dummy results or missing models. History must persist across app restart; clear-history requires a distinct action and confirmation. No database or cloud service required.
+## Local model storage
 
-News Detection: large multiline paste box, optional headline field, model selector, Analyse News, Clear Input, Compare All Models, Real/Fake result and honest confidence visualization, local prediction history. Clear Input resets text and current results without deleting history. Display helpful validation errors. Show model-comparison results side by side; allow training/loading missing models through the corresponding pages.
+Import these functions from `src.model_store`.
 
-Other pages: Dashboard, Dataset Management, Model Training, Model Evaluation and Model Management. Upload/preview/validate CSV, add labelled records, train/retrain manually, display actual metrics and comparisons, save/load/delete models. Preserve selected dataset and models in session state.
-
-## Parallel handoff and integration
-
-1. Agree on this contract and initial shared repository structure before independent coding.
-2. Member 1 develops and tests backend; Member 2 builds UI with clearly marked isolated mock fixtures if needed.
-3. Member 1's Codex inspects completed backend and tests, updates this contract as agreed, and generates `frontend_prompt.md` with actual function paths, schemas, examples, limitations and test results; shares it with Member 2.
-4. Member 2 uses that prompt to integrate the existing UI, preserving work. Remove mock execution paths from the final app.
-5. Test the whole flow: CSV upload → train all three models → evaluate → paste unseen real/fake general and sports headlines/articles → analyse → compare → clear input → view history → save/load/delete models → restart and check persistence. Verify invalid input, missing models and probability/score handling.
-6. Review integration together before approved merge. Update `progress.md` with actual results; do not claim tests or features passed without evidence.
-
-## Phase 1 examples for review
-
-One CSV row shows the proposed field names and types. It is a fictional fixture for discussing the interface.
-
-```csv
-title,text,category,label
-City League posts Saturday fixtures,,sports,1
-```
-
-The same headline could be submitted with `title="City League posts Saturday fixtures"` and `text=""`. For article-only input, set `title=""` and pass the body in `text`. Whitespace-only input in both fields should raise a validation error.
-
-An example `compare_predictions` return shows the three algorithm keys, a predicted-class probability, an unavailable model, and an SVM score. Model IDs, labels, and scores are illustrative fixtures.
-
-```json
-{
-  "logistic_regression": {
-    "status": "ok",
-    "model_id": "example-lr",
-    "algorithm": "logistic_regression",
-    "label": 1,
-    "label_text": "Real",
-    "probability": 0.82,
-    "decision_score": null
-  },
-  "naive_bayes": {
-    "algorithm": "naive_bayes",
-    "status": "missing",
-    "message": "Train or load this model first."
-  },
-  "linear_svm": {
-    "status": "ok",
-    "model_id": "example-svm",
-    "algorithm": "linear_svm",
-    "label": 1,
-    "label_text": "Real",
-    "probability": null,
-    "decision_score": 0.71
-  }
-}
-```
-
-## Phase 1 decisions for Chiranthan
-
-| Decision | Proposal for review |
+| Call | Result |
 | --- | --- |
-| Backend imports | Use `src.dataset` for dataset validation, `src.training` for training, `src.prediction` for single and comparison predictions, and `src.model_store` for model persistence. Keep `app.py` at the repository root. |
-| Validation feedback | Confirm which fields the UI needs in the dataset validation report and how it should display row-level errors, duplicates, conflicting labels, and missing category/class coverage. |
-| Model identity | Confirm how the UI passes the selected model ID alongside the fitted pipeline so the result and history entry refer to the same saved or newly trained model. |
-| Prediction errors | Reject a blank submission before running any model. Confirm the per-model `status` and `message` fields the UI will read if a selected model fails during comparison. |
-| Prediction history | Use `data/local/prediction_history.jsonl`. Confirm whether to save the article body or a preview and how long that preview should be. |
+| `save_model(pipeline, metadata, path=None)` | `Path` to the signed Joblib artifact, defaulting to `models/<model_id>.joblib`. Optional paths must identify that filename in the local model directory. |
+| `load_model(path)` | `(pipeline, metadata)` from an authenticated local artifact. Accepts a filename or a path in the local model directory. |
+| `list_models()` | List of saved model metadata, newest first. Invalid or unauthenticated artifacts are skipped. |
+| `delete_model(model_id)` | Returns `None` after deleting an authenticated local artifact. |
+
+Handle `ValueError` for invalid paths, metadata, or signatures, and `OSError` for filesystem errors such as missing files. Build the selector from `list_models()` and keep the saved filename derived from `model_id`. The signer's key is created locally in `models/` and is needed to access those artifacts after a restart. Use the same Python and dependencies for saved models and offer retraining when a version change makes a model incompatible. The application should accept CSV uploads only for datasets and load models through the local selector.
+
+## History and UI behavior
+
+Chiranthan owns Streamlit state and persistence. Proposed history path is `data/local/prediction_history.jsonl`. Store one record per successful prediction with `request_id`, ISO 8601 `timestamp`, `news_title`, `news_text` or a preview, `model_id`, `algorithm`, `label`, `probability` and `decision_score`. Share a request ID across successful comparisons. The team still needs to agree on whether to save full article bodies or previews.
+
+Use an optional headline field and a multiline input on News Detection. **Analyse News** calls a selected fitted model or compares the three fitted models. **Clear Input** resets only fields and the current result. A separate confirmed **Clear History** action clears the persisted history. Display validation and model errors in the UI. See [frontend_prompt.md](frontend_prompt.md) for the integration handoff and [evaluation.md](evaluation.md) for the measured backend results.
