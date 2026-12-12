@@ -25,7 +25,7 @@ Not started / In progress / Blocked / In review / Completed
 | Item | Owner | Status |
 |---|---|---|
 | Select suitable labelled general and sports datasets | Member 1 (teammate) | Pending |
-| Agree on backend/frontend interface (`interface.md`) | Both | Examples added for Member 2 review |
+| Agree on backend/frontend interface (`interface.md`) | Both | Draft examples and open interface decisions ready for Member 2 review |
 | Generate `frontend_prompt.md` after backend tests pass | Member 1 | Pending |
 | Integrate existing UI with completed backend | Member 2 | Pending |
 | Agree on repository and branch setup | Both | Private repository created, backend branch initialized locally. Team confirmation pending. |

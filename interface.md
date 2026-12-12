@@ -111,3 +111,13 @@ An example `compare_predictions` return shows the three algorithm keys, a predic
   }
 }
 ```
+
+## Phase 1 decisions for Chiranthan
+
+| Decision | Proposal for review |
+| --- | --- |
+| Backend imports | Use `src.dataset` for dataset validation, `src.training` for training, `src.prediction` for single and comparison predictions, and `src.model_store` for model persistence. Keep `app.py` at the repository root. |
+| Validation feedback | Confirm which fields the UI needs in the dataset validation report and how it should display row-level errors, duplicates, conflicting labels, and missing category/class coverage. |
+| Model identity | Confirm how the UI passes the selected model ID alongside the fitted pipeline so the result and history entry refer to the same saved or newly trained model. |
+| Prediction errors | Reject a blank submission before running any model. Confirm the per-model `status` and `message` fields the UI will read if a selected model fails during comparison. |
+| Prediction history | Use `data/local/prediction_history.jsonl`. Confirm whether to save the article body or a preview and how long that preview should be. |
