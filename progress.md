@@ -9,7 +9,7 @@ Update this file after completing each phase. Detailed task checkboxes are maint
 | 3 | Preprocessing and TF-IDF | Member 1 (teammate) | Not started | — |
 | 4 | ML training and prediction engine | Member 1 (teammate) | Not started | — |
 | 5 | Evaluation and algorithm comparison | Member 1 (teammate) | Not started | — |
-| 6 | Streamlit frontend | Member 2 (Chiranthan) | Not started | — |
+| 6 | Streamlit frontend | Member 2 (Chiranthan) | In review | Implemented all 7 pages, theme, local dataset/history services, and `MockBackend` on `feature/professional-frontend`. 17 frontend pytest tests pass. |
 | 7 | Training and model management integration | Member 2 (Chiranthan) | Not started | — |
 | 8 | Testing and bug fixes | Both (Member 2 leads) | Not started | — |
 | 9 | Documentation and demonstration | Both (Member 2 leads) | Not started | — |
@@ -64,3 +64,4 @@ Record actual measured results using the same evaluation split. Do not enter est
 | Date | Member | Completed work | Tests / PR | Next task |
 |---|---|---|---|---|
 | 2026-12-12 | Member 1 | Created the private repository, backend branch, Python environment and scaffold. Added draft interface examples. | Linux Python 3.14 dependency and import checks passed. CSV and JSON examples parsed successfully. | Review the proposed interface with Member 2. |
+| 2026-12-12 | Member 2 | Built the 7-page Streamlit UI, centralized design system, bundled Inter fonts, local dataset/history persistence, and isolated `MockBackend` adapter on `feature/professional-frontend`. | `pytest tests/frontend -v` (17 passed); live browser inspection across all 7 pages. | Integrate `src` backend once Member 1 completes Phases 2–5 and `frontend_prompt.md`. |
