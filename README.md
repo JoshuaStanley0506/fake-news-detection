@@ -33,6 +33,7 @@ py -3.14 -m venv .venv
 | `data/local/` | Local prediction history and app data |
 | `models/` | Local fitted models |
 | [interface.md](interface.md) | Proposed backend/frontend contract and example payloads |
+| [datasets.md](datasets.md) | Phase 2 dataset sources, validation results, and reproduction steps |
 | [progress.md](progress.md) | Project phase tracker |
 
-The backend uses `feature/ml-backend`. The frontend branch is planned as `feature/streamlit-ui`, with `app.py` as its eventual entry point. Phase 1 provides the setup and draft contract. Dataset validation, model training, and the Streamlit application are later phases.
+The backend uses `feature/ml-backend`. The frontend branch is planned as `feature/streamlit-ui`, with `app.py` as its eventual entry point. Phase 2 adds `src.dataset.validate_dataset` and an offline preparation command. See [datasets.md](datasets.md) for the source files and commands.

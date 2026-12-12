@@ -25,12 +25,14 @@ Both members share final documentation, integration review and viva preparation.
 The proposed contract now includes sample inputs and outputs for Member 2's review.
 
 ### Phase 2 — Dataset collection and validation
-- [ ] Find labelled real and fake news datasets covering general and sports news.
-- [ ] Record dataset sources, licences and label definitions.
-- [ ] Standardize columns: `title`, `text`, `category`, `label` (`1` = Real, `0` = Fake); verify original dataset label mappings rather than assuming them.
-- [ ] Verify both labels are represented in both categories.
-- [ ] Check missing values, duplicates, class balance and conflicting labels.
-- [ ] Document dataset limitations and avoid fabricating labels.
+- [x] Find labelled real and fake news datasets covering general and sports news.
+- [x] Record dataset sources, licences and label definitions.
+- [x] Standardize columns: `title`, `text`, `category`, `label` (`1` = Real, `0` = Fake); verify original dataset label mappings rather than assuming them.
+- [x] Verify both labels are represented in both categories.
+- [x] Check missing values, duplicates, class balance and conflicting labels.
+- [x] Document dataset limitations and avoid fabricating labels.
+
+See [datasets.md](datasets.md) for the selected corpus, separate headline audit, and full validation results.
 
 ### Phase 3 — Preprocessing and feature extraction
 - [ ] Clean text and combine headline/article text consistently.
