@@ -1,0 +1,28 @@
+# Python and tooling
+/.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local configuration and editor files
+.env
+.env.*
+/.streamlit/secrets.toml
+.vscode/
+.idea/
+.DS_Store
+
+# Local datasets, prediction history and trained models
+/data/raw/*
+!/data/raw/.gitkeep
+/data/processed/*
+!/data/processed/.gitkeep
+/data/local/*
+!/data/local/.gitkeep
+/models/*
+!/models/.gitkeep
+*.joblib
+*.pkl
+*.pickle
