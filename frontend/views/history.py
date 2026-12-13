@@ -9,7 +9,7 @@ import streamlit as st
 
 from frontend.components.ui import (MOCK_BADGE, badge, callout, card, caption, empty_state, fmt_timestamp,
                                     html_table, label_badge, section)
-from frontend.config import ALGORITHMS, HISTORY_FILE, MOCK_HISTORY_FILE, algorithm_label
+from frontend.config import ALGORITHMS, HISTORY_FILE, algorithm_label
 from frontend.layout import page_frame
 from frontend.navigation import goto
 from frontend.services import history
@@ -59,7 +59,7 @@ def render() -> None:
     )
 
     is_mock = backend().is_mock
-    history_path = MOCK_HISTORY_FILE if is_mock else HISTORY_FILE
+    history_path = HISTORY_FILE
     loaded = history.load_history(history_path)
 
     if loaded.error:

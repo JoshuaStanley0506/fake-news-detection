@@ -118,7 +118,7 @@ def render() -> None:
 
     top_left, top_mid, top_right = st.columns([2, 1, 1], gap="small", vertical_alignment="center")
     with top_left:
-        st.caption("Local storage directory: `models/` (or mock store when in development mock mode).")
+        st.caption("Local storage directory: `models/` (signed Joblib artifacts).")
     if top_mid.button("Refresh", icon=":material/refresh:", use_container_width=True):
         registry(refresh=True)
         st.rerun()

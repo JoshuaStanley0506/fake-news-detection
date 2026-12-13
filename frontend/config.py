@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import os
 from pathlib import Path
 
 APP_NAME = "Fake News Detection"
@@ -15,12 +14,6 @@ DATASET_STORE_DIR = DATA_LOCAL_DIR / "datasets"
 MODELS_DIR = ROOT_DIR / "models"
 
 HISTORY_FILE = DATA_LOCAL_DIR / "prediction_history.jsonl"
-# Development mock predictions are never mixed with genuine history.
-MOCK_HISTORY_FILE = DATA_LOCAL_DIR / "prediction_history.mock.jsonl"
-
-# "auto" uses the real backend when its modules import, otherwise the mock.
-# "real" fails loudly if the backend is missing. "mock" forces the mock.
-BACKEND_MODE = os.environ.get("FND_BACKEND", "auto").strip().lower()
 
 # Canonical label contract from interface.md: 1 = Real, 0 = Fake.
 LABEL_REAL = 1

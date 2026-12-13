@@ -10,7 +10,7 @@ import streamlit as st
 
 from frontend.components.ui import (MOCK_BADGE, badge, callout, card, caption, empty_state, html_table,
                                     label_badge, section)
-from frontend.config import ALGORITHMS, DISCLAIMER, HISTORY_FILE, MOCK_HISTORY_FILE, algorithm_label
+from frontend.config import ALGORITHMS, DISCLAIMER, HISTORY_FILE, algorithm_label
 from frontend.icons import icon
 from frontend.layout import page_frame
 from frontend.navigation import goto
@@ -161,7 +161,7 @@ def _analyse(title: str, text: str, compare: bool, model_id: str | None) -> None
         records_source = [result]
     records = history.build_records(request_id, title, text, records_source, is_mock=adapter.is_mock)
     try:
-        history.append_records(MOCK_HISTORY_FILE if adapter.is_mock else HISTORY_FILE, records)
+        history.append_records(HISTORY_FILE, records)
     except OSError as exc:
         outcome["history_error"] = str(exc)
     outcome["request_id"] = request_id
@@ -253,5 +253,3 @@ def render() -> None:
             _compare_results(outcome["results"], outcome["elapsed"])
         if outcome and outcome.get("history_error"):
             callout("warning", outcome["history_error"], title="Result not saved to history.")
-        elif outcome and outcome.get("request_id") and backend().is_mock:
-            caption("Mock predictions are kept in a separate development history file, not the genuine history.")
