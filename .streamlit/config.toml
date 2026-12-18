@@ -1,0 +1,68 @@
+[server]
+enableStaticServing = true
+runOnSave = false
+maxUploadSize = 200
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+
+[theme]
+base = "light"
+primaryColor = "#2563EB"
+backgroundColor = "#F5F6F8"
+secondaryBackgroundColor = "#EEF1F5"
+textColor = "#172033"
+borderColor = "#E2E8F0"
+dataframeBorderColor = "#E2E8F0"
+dataframeHeaderBackgroundColor = "#F8FAFC"
+showWidgetBorder = true
+showSidebarBorder = false
+redColor = "#B91C1C"
+greenColor = "#15803D"
+orangeColor = "#B45309"
+yellowColor = "#B45309"
+blueColor = "#2563EB"
+linkColor = "#2563EB"
+linkUnderline = false
+font = "Inter, 'Segoe UI', system-ui, sans-serif"
+headingFont = "Inter, 'Segoe UI', system-ui, sans-serif"
+headingFontWeights = [700, 600, 600, 600, 600, 600]
+headingFontSizes = ["1.625rem", "1.25rem", "1rem", "0.9375rem", "0.875rem", "0.8125rem"]
+baseFontSize = 14
+baseRadius = "8px"
+buttonRadius = "6px"
+paddingTop = "2.5rem"
+chartCategoricalColors = ["#1E3A8A", "#2563EB", "#93B4F5", "#15803D", "#B91C1C"]
+
+[[theme.fontFaces]]
+family = "Inter"
+url = "app/static/fonts/Inter-Regular.woff2"
+weight = 400
+style = "normal"
+
+[[theme.fontFaces]]
+family = "Inter"
+url = "app/static/fonts/Inter-Medium.woff2"
+weight = 500
+style = "normal"
+
+[[theme.fontFaces]]
+family = "Inter"
+url = "app/static/fonts/Inter-SemiBold.woff2"
+weight = 600
+style = "normal"
+
+[[theme.fontFaces]]
+family = "Inter"
+url = "app/static/fonts/Inter-Bold.woff2"
+weight = 700
+style = "normal"
+
+[theme.sidebar]
+backgroundColor = "#142033"
+secondaryBackgroundColor = "#1E2C44"
+textColor = "#CBD5E1"
+primaryColor = "#93C5FD"

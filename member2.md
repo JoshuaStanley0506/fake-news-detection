@@ -17,16 +17,16 @@ Both members share final documentation, integration review and viva preparation.
 ## Part 2 — Member 2: Frontend and Integration
 
 ### Phase 6 — Streamlit frontend
-- [ ] Build a clean, professional dashboard and navigation.
-- [ ] Create Dataset Management page for CSV upload, preview, statistics and adding labelled records.
-- [ ] Create Model Training page with algorithm, split ratio and random state controls.
-- [ ] Create Model Evaluation page with metric cards, confusion matrix and comparison charts.
-- [ ] Create News Detection page with a large multiline text box for pasting a headline or full news article, plus an optional separate headline field.
-- [ ] Add a trained-model selector, **Analyse News** button and **Clear Input** button. Clear Input resets inputs and current results, not stored history.
-- [ ] Show the predicted Real/Fake label, selected model and confidence percentage with a readable visual bar only when a real predicted-class probability is available. Otherwise show an explicitly labelled decision score or “Confidence unavailable”.
-- [ ] Add **Compare All Models** mode showing predictions for Logistic Regression, Multinomial Naive Bayes and Linear SVM side by side, with separate scores where supported. Clearly mark untrained/unavailable models; never fabricate results or silently train during prediction.
-- [ ] Add a local Prediction History section with timestamp, news input/preview, algorithm/model ID, predicted label and optional confidence/score. Allow viewing and clearing history separately from clearing the input.
-- [ ] Create Model Management page with local model listing and actions.
+- [x] Build a clean, professional dashboard and navigation.
+- [x] Create Dataset Management page for CSV upload, preview, statistics and adding labelled records.
+- [x] Create Model Training page with algorithm, split ratio and random state controls.
+- [x] Create Model Evaluation page with metric cards, confusion matrix and comparison charts.
+- [x] Create News Detection page with a large multiline text box for pasting a headline or full news article, plus an optional separate headline field.
+- [x] Add a trained-model selector, **Analyse News** button and **Clear Input** button. Clear Input resets inputs and current results, not stored history.
+- [x] Show the predicted Real/Fake label, selected model and confidence percentage with a readable visual bar only when a real predicted-class probability is available. Otherwise show an explicitly labelled decision score or “Confidence unavailable”.
+- [x] Add **Compare All Models** mode showing predictions for Logistic Regression, Multinomial Naive Bayes and Linear SVM side by side, with separate scores where supported. Clearly mark untrained/unavailable models; never fabricate results or silently train during prediction.
+- [x] Add a local Prediction History section with timestamp, news input/preview, algorithm/model ID, predicted label and optional confidence/score. Allow viewing and clearing history separately from clearing the input.
+- [x] Create Model Management page with local model listing and actions.
 
 ### Phase 7 — Manual training and model management integration
 - [ ] Connect dataset upload and validation to the backend.
